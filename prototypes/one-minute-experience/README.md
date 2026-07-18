@@ -15,6 +15,7 @@ Then open <http://localhost:4173/?variant=A>. Use the floating switcher or the l
 - `A` — Temperature sweep
 - `B` — Hidden-order challenge
 - `C` — Evidence lens
+- `D` — Isometric temperature sweep (a direct 3D-vs-2D clarity test against Variant A)
 
 All displayed behavior is deliberately labelled **Illustrative Behavior**. This prototype contains no validated material-specific data and must not be promoted directly to production.
 

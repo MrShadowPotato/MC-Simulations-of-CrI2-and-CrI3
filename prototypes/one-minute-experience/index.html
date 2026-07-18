@@ -132,6 +132,34 @@
       .evidence-tabs button.active { background: #1a1b1f; color: white; }
       .c-note { margin-top: 32px; max-width: 620px; padding-top: 24px; border-top: 1px solid #343844; }
 
+      /* Variant D — isometric temperature sweep */
+      .d-hero { display: grid; grid-template-columns: minmax(0, .8fr) minmax(420px, 1.2fr); gap: 32px; align-items: center; min-height: 700px; }
+      .d-copy h1 { font-size: clamp(46px, 6.8vw, 92px); }
+      .d-control { margin-top: 34px; padding: 18px; }
+      .d-control label { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 12px; }
+      .d-scenes { display: grid; gap: 14px; perspective: 1100px; }
+      .d-scene {
+        position: relative;
+        overflow: hidden;
+        min-height: 300px;
+        padding: 18px;
+        background: linear-gradient(150deg, #1a1d25, #0d1015);
+        border: 1px solid #343945;
+        border-radius: 22px;
+        box-shadow: 0 32px 55px #0008;
+      }
+      .d-scene:first-child { transform: rotateY(-3deg); }
+      .d-scene:last-child { transform: rotateY(3deg); }
+      .d-scene-head { position: absolute; z-index: 2; display: flex; align-items: center; gap: 12px; }
+      .d-scene-head b { font-size: 23px; }
+      .d-scene svg { display: block; width: 100%; height: 260px; margin-top: 18px; overflow: visible; }
+      .d-readouts { position: absolute; right: 18px; top: 18px; display: grid; gap: 7px; text-align: right; }
+      .d-readouts span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+      .d-readouts b { font-variant-numeric: tabular-nums; }
+      .d-depth-cue { display: flex; gap: 18px; margin-top: 20px; color: var(--muted); font-size: 12px; }
+      .d-depth-cue i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+      .d-insight { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); color: #d5d6da; line-height: 1.6; }
+
       .switcher {
         position: fixed;
         left: 50%;
@@ -151,7 +179,7 @@
       .variant-label { min-width: 210px; text-align: center; font-size: 13px; font-weight: 750; }
 
       @media (max-width: 820px) {
-        .material-grid, .specimens, .c-layout, .challenge-wrap { grid-template-columns: 1fr; }
+        .material-grid, .specimens, .c-layout, .challenge-wrap, .d-hero { grid-template-columns: 1fr; }
         .challenge-side { position: static; }
         .c-evidence { order: -1; }
         .a-controls { grid-template-columns: 1fr; }
@@ -281,6 +309,37 @@
           </aside>
         </div>
       </section>
+
+      <section id="variant-d" data-variant="D" class="hidden">
+        <div class="d-hero">
+          <div class="d-copy">
+            <p class="eyebrow">Variant D · Isometric temperature sweep</p>
+            <h1>Order has a shape.</h1>
+            <p class="lede">The same interaction as Variant A, rendered as a dimensional spin lattice. Height shows spin direction; color and repetition reveal the pattern.</p>
+            <div class="panel d-control">
+              <label for="d-temperature"><span>Illustrative temperature</span><b id="d-temperature-label">Cold · 18%</b></label>
+              <input id="d-temperature" type="range" min="0" max="100" value="18" />
+            </div>
+            <div class="d-depth-cue">
+              <span><i style="background:var(--chromium)"></i>spin up</span>
+              <span><i style="background:var(--iodine)"></i>spin down</span>
+            </div>
+            <p class="d-insight"><b>The clarity test:</b> can you see at a glance that CrI₂ remains ordered even though its opposing rows cancel one another?</p>
+          </div>
+          <div class="d-scenes">
+            <article class="d-scene">
+              <div class="d-scene-head"><b>CrI₃</b><span class="pill"><span class="dot"></span>Illustrative</span></div>
+              <div class="d-readouts"><span>Net magnetization</span><b id="d-cri3-value">96%</b></div>
+              <svg id="d-cri3" viewBox="0 0 500 300" role="img" aria-label="Isometric illustrative CrI3 spin lattice"></svg>
+            </article>
+            <article class="d-scene">
+              <div class="d-scene-head"><b>CrI₂</b><span class="pill"><span class="dot"></span>Illustrative</span></div>
+              <div class="d-readouts"><span>Staggered order</span><b id="d-cri2-value">96%</b></div>
+              <svg id="d-cri2" viewBox="0 0 500 300" role="img" aria-label="Isometric illustrative CrI2 stripy spin lattice"></svg>
+            </article>
+          </div>
+        </div>
+      </section>
     </main>
 
     <nav class="switcher" aria-label="Prototype variant switcher">
@@ -294,6 +353,7 @@
         { key: 'A', name: 'Temperature sweep' },
         { key: 'B', name: 'Hidden-order challenge' },
         { key: 'C', name: 'Evidence lens' },
+        { key: 'D', name: 'Isometric sweep' },
       ];
 
       function currentVariant() {
@@ -392,6 +452,47 @@
       }
       document.getElementById('c-temperature').addEventListener('input', updateC);
 
+      function drawIsometricLattice(target, material, temperature) {
+        const disorder = Math.max(0, (temperature - 18) / 94);
+        const parts = [
+          '<defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>',
+          '<polygon points="250,58 454,160 250,262 46,160" fill="#141820" stroke="#3b414d" stroke-width="2"/>',
+          '<path d="M46 160L250 270L454 160" fill="none" stroke="#262c36" stroke-width="14" opacity=".7"/>',
+        ];
+        for (let row = 0; row < 6; row += 1) {
+          for (let column = 0; column < 8; column += 1) {
+            const index = row * 8 + column;
+            const x = 218 + (column - row) * 29;
+            const y = 91 + (column + row) * 14.5;
+            const expectedDown = material === 'cri2' ? row % 2 === 1 : false;
+            const flipped = deterministic(index, temperature + (material === 'cri2' ? 17 : 9)) < disorder;
+            const down = expectedDown !== flipped;
+            const tilt = disorder > 0 ? (deterministic(index, temperature + 31) - .5) * disorder * 28 : 0;
+            const endX = x + tilt;
+            const endY = down ? y + 28 : y - 38;
+            const color = down ? '#b990ff' : '#67e8b4';
+            const coneY = down ? endY + 7 : endY - 7;
+            parts.push(`<ellipse cx="${x}" cy="${y + 5}" rx="10" ry="5" fill="#000" opacity=".38"/>`);
+            parts.push(`<line x1="${x}" y1="${y}" x2="${endX}" y2="${endY}" stroke="${color}" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>`);
+            parts.push(`<polygon points="${endX - 6},${coneY} ${endX + 6},${coneY} ${endX},${endY}" fill="${color}"/>`);
+            parts.push(`<circle cx="${x}" cy="${y}" r="6" fill="#d9dce2" stroke="#11151b" stroke-width="2"/>`);
+          }
+        }
+        target.innerHTML = parts.join('');
+      }
+
+      function updateD() {
+        const temperature = Number(document.getElementById('d-temperature').value);
+        const order = Math.round(100 * Math.max(0, 1 - Math.pow(temperature / 88, 2.1)));
+        const state = temperature < 35 ? 'Cold' : temperature < 68 ? 'Warming' : 'Hot';
+        document.getElementById('d-temperature-label').textContent = `${state} · ${temperature}%`;
+        document.getElementById('d-cri3-value').textContent = `${order}%`;
+        document.getElementById('d-cri2-value').textContent = `${order}%`;
+        drawIsometricLattice(document.getElementById('d-cri3'), 'cri3', temperature);
+        drawIsometricLattice(document.getElementById('d-cri2'), 'cri2', temperature);
+      }
+      document.getElementById('d-temperature').addEventListener('input', updateD);
+
       document.getElementById('previous').addEventListener('click', () => cycle(-1));
       document.getElementById('next').addEventListener('click', () => cycle(1));
       window.addEventListener('keydown', (event) => {
@@ -403,6 +504,7 @@
 
       updateTemperature();
       updateC();
+      updateD();
       showVariant(currentVariant());
     </script>
   </body>
